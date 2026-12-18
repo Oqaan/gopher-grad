@@ -7,10 +7,12 @@ import (
 // Value is a single number in the computation graph.
 // prev holds the Values it was computed from (empty for inputs).
 // op is the operation that produced it (e.g. "+", "*"), empty for inputs.
+// label is a name for the Value, used when drawing the graph.
 type Value struct {
-	data float64
-	prev []*Value
-	op   string
+	data  float64
+	prev  []*Value
+	op    string
+	label string
 }
 
 // NewValue creates a Value holding data.
@@ -40,11 +42,19 @@ func (v *Value) Mul(other *Value) *Value {
 
 func main() {
 	a := NewValue(2.0)
+	a.label = "a"
 	b := NewValue(-3.0)
+	b.label = "b"
 	c := NewValue(10.0)
-	d := a.Mul(b).Add(c)
-	fmt.Println(d)
-	fmt.Println(d.prev)
-	fmt.Println(d.op)
-	fmt.Println(d.prev[0].op)
+	c.label = "c"
+	e := a.Mul(b)
+	e.label = "e"
+	d := e.Add(c)
+	d.label = "d"
+	f := NewValue(-2.0)
+	f.label = "f"
+	L := d.Mul(f)
+	L.label = "L"
+	fmt.Println(L)
+	fmt.Println(L.label, L.op, L.prev)
 }
