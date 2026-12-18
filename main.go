@@ -6,9 +6,11 @@ import (
 
 // Value is a single number in the computation graph.
 // prev holds the Values it was computed from (empty for inputs).
+// op is the operation that produced it (e.g. "+", "*"), empty for inputs.
 type Value struct {
 	data float64
 	prev []*Value
+	op   string
 }
 
 // NewValue creates a Value holding data.
@@ -25,12 +27,14 @@ func (v *Value) String() string {
 // Add returns a new Value with v.data + other.data.
 func (v *Value) Add(other *Value) *Value {
 	out := NewValue(v.data+other.data, v, other)
+	out.op = "+"
 	return out
 }
 
 // Mul returns a new Value with v.data * other.data.
 func (v *Value) Mul(other *Value) *Value {
 	out := NewValue(v.data*other.data, v, other)
+	out.op = "*"
 	return out
 }
 
@@ -41,4 +45,6 @@ func main() {
 	d := a.Mul(b).Add(c)
 	fmt.Println(d)
 	fmt.Println(d.prev)
+	fmt.Println(d.op)
+	fmt.Println(d.prev[0].op)
 }
