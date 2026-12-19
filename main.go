@@ -42,6 +42,26 @@ func (v *Value) Mul(other *Value) *Value {
 	return out
 }
 
+// trace returns root and every Value it was computed from.
+func trace(root *Value) []*Value {
+	visited := map[*Value]bool{}
+	var nodes []*Value
+
+	var build func(v *Value)
+	build = func(v *Value) {
+		if visited[v] {
+			return
+		}
+		visited[v] = true
+		nodes = append(nodes, v)
+		for _, child := range v.prev {
+			build(child)
+		}
+	}
+	build(root)
+	return nodes
+}
+
 func main() {
 	a := NewValue(2.0)
 	a.label = "a"
@@ -60,4 +80,8 @@ func main() {
 	fmt.Println(L)
 	fmt.Println(L.label, L.op, L.prev)
 	fmt.Println(a.grad, L.grad)
+	for _, n := range trace(L) {
+		fmt.Print(n.label, " ")
+	}
+	fmt.Println()
 }
