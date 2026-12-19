@@ -1,0 +1,36 @@
+// Hand written Graphviz graph of L = (a*b + c) * f
+// Written before drawDot existed, to learn the DOT format
+// and the pattern drawDot generates automatically
+// To render: dot -Tpng graph_by_hand.dot -o graph_by_hand.png
+
+digraph G {
+    rankdir=LR;
+
+    a [shape=record, label="{ a | data 2 | grad 0 }"];
+    b [shape=record, label="{ b | data -3 | grad 0 }"];
+    e [shape=record, label="{ e | data -6 | grad 0 }"];
+
+    e_op [label="*"];
+
+    a -> e_op;
+    b -> e_op;
+    e_op -> e;
+
+    c [shape=record, label="{ c | data 10 | grad 0 }"];
+    d [shape=record, label="{ d | data 4 | grad 0 }"];
+
+    d_op [label="+"];
+
+    e -> d_op;
+    c -> d_op;
+    d_op -> d;
+
+    f [shape=record, label="{ f | data -2 | grad 0 }"];
+    L [shape=record, label="{ L | data -8 | grad 0 }"];
+
+    L_op [label="*"];
+
+    d -> L_op;
+    f -> L_op;
+    L_op -> L;
+}
