@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"os"
+	"strings"
 )
 
 // Value is a single number in the computation graph.
@@ -62,6 +64,38 @@ func trace(root *Value) []*Value {
 	return nodes
 }
 
+// drawDot returns the graph behind root as Graphviz DOT text.
+func drawDot(root *Value) string {
+	var sb strings.Builder
+	sb.WriteString("digraph G {\n")
+	sb.WriteString("    rankdir=LR;\n")
+
+	for _, n := range trace(root) {
+		id := fmt.Sprintf("%p", n)
+
+		// box for n
+		fmt.Fprintf(&sb, `    "%s" [shape=record, label="{ %s | data %.4f | grad %.4f }"];`+"\n",
+			id, n.label, n.data, n.grad)
+
+		// op node and edge from op to n (only for computed Values)
+		if n.op != "" {
+			fmt.Fprintf(&sb, `    "%s" [label="%s"];`+"\n",
+				id+"_op", n.op)
+			fmt.Fprintf(&sb, `    "%s" -> "%s";`+"\n",
+				id+"_op", id)
+		}
+		// edges from each child to n's op node
+		for _, child := range n.prev {
+			childID := fmt.Sprintf("%p", child)
+			fmt.Fprintf(&sb, `    "%s" -> "%s";`+"\n",
+				childID, id+"_op")
+		}
+	}
+
+	sb.WriteString("}\n")
+	return sb.String()
+}
+
 func main() {
 	a := NewValue(2.0)
 	a.label = "a"
@@ -84,4 +118,8 @@ func main() {
 		fmt.Print(n.label, " ")
 	}
 	fmt.Println()
+	err := os.WriteFile("graph.dot", []byte(drawDot(L)), 0644)
+	if err != nil {
+		fmt.Println(err)
+	}
 }
