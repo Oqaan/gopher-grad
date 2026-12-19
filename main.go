@@ -8,11 +8,13 @@ import (
 // prev holds the Values it was computed from (empty for inputs).
 // op is the operation that produced it (e.g. "+", "*"), empty for inputs.
 // label is a name for the Value, used when drawing the graph.
+// grad is how much L changes when this Value is bumped up (dL/dValue).
 type Value struct {
 	data  float64
 	prev  []*Value
 	op    string
 	label string
+	grad  float64
 }
 
 // NewValue creates a Value holding data.
@@ -57,4 +59,5 @@ func main() {
 	L.label = "L"
 	fmt.Println(L)
 	fmt.Println(L.label, L.op, L.prev)
+	fmt.Println(a.grad, L.grad)
 }
